@@ -29,6 +29,7 @@ the host system without extra `chown` or permission fixes.
 
 - [cc65](https://cc65.github.io/) - 6502 C compiler and assembler
 - [CMOC](https://perso.b2b2c.ca/~sarrazip/dev/cmoc.html) - C compiler for 6809
+- [IntyBASIC](https://github.com/nanochess/IntyBASIC) - BASIC compiler for the Intellivision (`intybasic` 1.4.2, `intybasic-1.5` 1.5.2)
 - [Open Watcom v2](https://openwatcom.org/) - C/C++ compiler for DOS and other targets
 - [z88dk](https://www.z88dk.org/) - Z80 C compiler
 

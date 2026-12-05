@@ -23,6 +23,23 @@ RUN <<EOF
     /usr/local/share/intybasic/.
 EOF
 
+# IntyBASIC 1.5 beside 1.4.2: OPTION MAP and bank switching need it, and
+# projects that ship the 1.4.2 prologue/epilogue need the 1.4.2 compiler
+ARG INTYBASIC15_VERSION
+RUN <<EOF
+  set -e
+
+  cd /tmp
+  git clone https://github.com/nanochess/IntyBASIC.git IntyBASIC-1.5
+  cd IntyBASIC-1.5
+  git checkout ${INTYBASIC15_VERSION}
+  make
+  mkdir -p /usr/local/share/intybasic-1.5
+  cp intybasic /usr/local/bin/intybasic-1.5
+  cp intybasic_prologue.asm intybasic_epilogue.asm manual.txt \
+    /usr/local/share/intybasic-1.5/.
+EOF
+
 # as1600 assembler from jzIntv, used to turn IntyBASIC output into a ROM
 ARG JZINTV_VERSION
 RUN <<EOF
