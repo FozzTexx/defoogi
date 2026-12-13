@@ -1,0 +1,49 @@
+# -*- mode: Fundamental; indent-tabs-mode: nil -*-
+
+FROM tooling AS zmac
+
+ARG MAINTAINER
+ARG ZMAC_VERSION
+ARG PKG=zmac
+WORKDIR /${PKG}-build
+
+RUN rm -rf /usr/local/*
+
+# zmac 1.3 (Russell Marks' release), the assembler of the Astrocade and
+# ColecoVision CONFIGs. No upstream hosts 1.3, so it comes from the copy
+# fujinet-firmware vendors; ZMAC_VERSION is a full fujinet-firmware commit hash,
+# which a fetch by commit needs.
+# zmac.c is generated but checked in: the touch keeps make from running bison.
+RUN <<EOF
+  set -e
+  git clone --depth 1 --filter=blob:none --sparse --no-checkout \
+    https://github.com/FujiNetWIFI/fujinet-firmware.git
+  cd fujinet-firmware
+  git fetch --depth 1 origin ${ZMAC_VERSION}
+  git sparse-checkout set pico/astrocade/tools/zmac
+  git checkout ${ZMAC_VERSION}
+  cd pico/astrocade/tools/zmac
+  touch zmac.c
+  make zmac
+  install -D -m 755 zmac /usr/local/bin/zmac
+EOF
+
+RUN <<EOF
+  set -e
+
+  PKG_ROOT="/tmp/${PKG}"
+  mkdir -p "${PKG_ROOT}"
+  cd "${PKG_ROOT}"
+  mkdir -p usr/local
+  cp -R /usr/local/. usr/local/.
+
+  mkdir DEBIAN
+  echo Package: "${PKG}" >> DEBIAN/control
+  echo Version: "1.3-${ZMAC_VERSION}" >> DEBIAN/control
+  echo Maintainer: ${MAINTAINER} >> DEBIAN/control
+  echo Architecture: "$(dpkg-architecture -q DEB_HOST_ARCH)" >> DEBIAN/control
+  echo Description: "${PKG}" >> DEBIAN/control
+
+  cd ..
+  dpkg-deb --build "${PKG_ROOT}"
+EOF

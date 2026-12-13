@@ -1,0 +1,43 @@
+# -*- mode: Fundamental; indent-tabs-mode: nil -*-
+
+FROM tooling AS asl
+
+ARG MAINTAINER
+ARG ASL_VERSION
+ARG PKG=asl
+WORKDIR /${PKG}-build
+
+RUN rm -rf /usr/local/*
+
+# Macroassembler AS. The upstream branch of asl-releases holds each source
+# release, one commit per build. Its `make install` also builds the TeX
+# manuals, so install.sh copies just the binaries and include files.
+RUN <<EOF
+  set -e
+  git clone https://github.com/Macroassembler-AS/asl-releases.git
+  cd asl-releases
+  git checkout ${ASL_VERSION}
+  cp Makefile.def-samples/Makefile.def-unknown-linux Makefile.def
+  make binaries INCDIR=/usr/local/include/asl
+  ./install.sh /usr/local/bin /usr/local/include/asl
+EOF
+
+RUN <<EOF
+  set -e
+
+  PKG_ROOT="/tmp/${PKG}"
+  mkdir -p "${PKG_ROOT}"
+  cd "${PKG_ROOT}"
+  mkdir -p usr/local
+  cp -R /usr/local/. usr/local/.
+
+  mkdir DEBIAN
+  echo Package: "${PKG}" >> DEBIAN/control
+  echo Version: "1.42-${ASL_VERSION}" >> DEBIAN/control
+  echo Maintainer: ${MAINTAINER} >> DEBIAN/control
+  echo Architecture: "$(dpkg-architecture -q DEB_HOST_ARCH)" >> DEBIAN/control
+  echo Description: "${PKG}" >> DEBIAN/control
+
+  cd ..
+  dpkg-deb --build "${PKG_ROOT}"
+EOF
