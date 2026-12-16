@@ -17,7 +17,7 @@ RUN <<EOF
   set -e
   git clone --recursive ${REPO_BASE}/${PKG}.git
   cd ${PKG}
-  git checkout --recurse-submodules ${Z88Dk_VERSION}
+  git checkout --recurse-submodules ${Z88DK_VERSION}
 EOF
 
 RUN <<EOF
